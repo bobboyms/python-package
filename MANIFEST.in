@@ -1,0 +1,3 @@
+include src/stringkit/_native.c
+include src/stringkit/py.typed
+include README.md

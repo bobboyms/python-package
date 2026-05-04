@@ -1,0 +1,88 @@
+[project]
+name = "stringkit"
+version = "0.3.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "thiagorodrigues", email = "bobboyms@gmail.com" }
+]
+requires-python = ">=3.9"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stringkit = ["py.typed"]
+
+[tool.distutils.bdist_wheel]
+py_limited_api = "cp39"
+
+[tool.cibuildwheel]
+# Como o módulo C usa Limited API (abi3), basta compilar uma vez com
+# CPython 3.9 — a wheel resultante (cp39-abi3-*) carrega em 3.9+.
+build = "cp39-*"
+skip = ["*-musllinux_i686", "*-win32"]
+build-frontend = "build"
+
+# Após compilar, instala a wheel num venv e roda os testes para garantir
+# que o módulo carrega de fato.
+test-requires = "pytest"
+test-command = "pytest {project}/tests"
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64", "aarch64"]
+
+[tool.cibuildwheel.macos]
+archs = ["x86_64", "arm64"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "ruff>=0.15.12",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+extend-exclude = [".venv", "dist", "build"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+    "N",   # pep8-naming
+    "C4",  # flake8-comprehensions
+]
+ignore = [
+    "E501", # line too long (formatter handles it)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]  # asserts allowed in tests
+
+[tool.ruff.lint.isort]
+known-first-party = ["stringkit"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
